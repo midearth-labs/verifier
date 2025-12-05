@@ -5,6 +5,12 @@
   "metadata": {
     "owner": "product-requirements-team",
     "status": "in_development",
+    "downstream_dependencies": [],
+    "upstream_dependencies": [
+      "FEAT-CHECKOUT-UX-001",
+      "FEAT-PAY-001",
+      "FEAT-FRAUD-001"
+    ],
     "requirements": [
       {
         "id": "REQ-001",
