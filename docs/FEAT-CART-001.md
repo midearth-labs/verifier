@@ -7,7 +7,7 @@
 
 ## Dependencies
 
-### Depends On
+### Required By
 
 - [FEAT-CHECKOUT-UX-001](./FEAT-CHECKOUT-UX-001.md)
 

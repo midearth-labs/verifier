@@ -18,7 +18,7 @@
         "description": "Validate inventory availability before checkout",
         "priority": "P0",
         "validated_by": ["TEST-001"],
-        "dependencies": ["FEAT-INVENTORY-001"]
+        "dependencies": []
       },
       {
         "id": "REQ-002",
@@ -63,7 +63,7 @@
         "description": "Handle concurrent checkout attempts gracefully",
         "priority": "P1",
         "validated_by": ["TEST-006"],
-        "dependencies": ["FEAT-INVENTORY-001"]
+        "dependencies": []
       },
       {
         "id": "REQ-007",
@@ -91,7 +91,7 @@
         "description": "Release inventory reservation on payment failure",
         "priority": "P1",
         "validated_by": ["TEST-009"],
-        "dependencies": ["FEAT-PAY-001", "FEAT-INVENTORY-001"]
+        "dependencies": ["FEAT-PAY-001"]
       },
       {
         "id": "REQ-010",
@@ -100,6 +100,14 @@
         "priority": "P2",
         "validated_by": ["TEST-010"],
         "dependencies": ["FEAT-FRAUD-001"]
+      },
+      {
+        "id": "REQ-011",
+        "type": "functional",
+        "description": "Support discount code application during checkout",
+        "priority": "P2",
+        "validated_by": ["TEST-011"],
+        "dependencies": ["FEAT-DISCOUNT-001"]
       }
     ],
     "requirements_tests": [
@@ -244,20 +252,35 @@
         ],
         "expected_result": "Payment proceeds but transaction is marked for review",
         "priority": "P2"
+      },
+      {
+        "id": "TEST-011",
+        "title": "Verify discount code application during checkout",
+        "description": "Test that users can apply valid discount codes and see updated pricing",
+        "validates_requirements": ["REQ-011"],
+        "test_steps": [
+          "User adds items to cart and proceeds to checkout",
+          "User enters a valid discount code",
+          "System validates discount code via FEAT-DISCOUNT-001",
+          "System applies discount and updates order total",
+          "User sees updated pricing with discount applied"
+        ],
+        "expected_result": "Discount code is successfully applied and order total reflects the discount",
+        "priority": "P2"
       }
     ],
     "test_coverage": {
-      "total_requirements": 10,
-      "requirements_with_tests": 10,
+      "total_requirements": 11,
+      "requirements_with_tests": 11,
       "coverage_percentage": 100,
-      "total_tests": 10,
+      "total_tests": 11,
       "tests_per_requirement_avg": 1.0
     }
   },
   "content": {
     "overview": "# Checkout Requirements Specification\n\nThis document defines the functional and non-functional requirements for the checkout flow. All requirements must be traceable to requirements tests that describe how we verify each requirement is met.",
-    "requirements_detail": "**Functional Requirements:**\n- REQ-001: System must validate inventory availability before allowing checkout completion. If inventory becomes unavailable during checkout, user must be notified with option to remove item or wait for restock.\n- REQ-002: System must support multiple payment methods (credit card via FEAT-PAY-001, PayPal, Apple Pay). Payment method selection must be persisted in user session.\n- REQ-003: System must display fraud verification prompts when risk score from FEAT-FRAUD-001 exceeds 70. User must complete verification before payment processing.\n- REQ-004: System must send order confirmation email (via FEAT-NOTIF-001) within 30 seconds of successful order placement.\n\n**Non-Functional Requirements:**\n- REQ-005: Checkout flow must complete (cart to confirmation) within 3 seconds for 95% of users, excluding external payment processing time.\n- REQ-006: System must handle concurrent checkout attempts gracefully. If two users attempt to purchase the last item simultaneously, one must succeed and one must receive clear out-of-stock messaging.\n- REQ-007: All payment data must comply with PCI-DSS Level 1. No full credit card numbers may be stored or logged.\n- REQ-008: System must maintain 99.9% availability during business hours (9 AM - 9 PM EST).\n\n**Edge Cases:**\n- REQ-009: If payment processing fails after inventory is reserved, system must release inventory reservation within 5 minutes.\n- REQ-010: If fraud detection times out (>500ms), system must proceed with payment but flag transaction for manual review.",
-    "requirements_tests_detail": "**Requirements Tests:**\n- TEST-001: Verify inventory validation during checkout - Validates REQ-001\n- TEST-002: Verify multiple payment method support - Validates REQ-002\n- TEST-003: Verify fraud verification prompt display - Validates REQ-003\n- TEST-004: Verify order confirmation email timing - Validates REQ-004\n- TEST-005: Verify checkout flow performance - Validates REQ-005\n- TEST-006: Verify concurrent checkout race condition handling - Validates REQ-006\n- TEST-007: Verify PCI-DSS compliance - Validates REQ-007\n- TEST-008: Verify system availability during business hours - Validates REQ-008\n- TEST-009: Verify inventory reservation release on payment failure - Validates REQ-009\n- TEST-010: Verify fraud detection timeout handling - Validates REQ-010"
+    "requirements_detail": "**Functional Requirements:**\n- REQ-001: System must validate inventory availability before allowing checkout completion. If inventory becomes unavailable during checkout, user must be notified with option to remove item or wait for restock.\n- REQ-002: System must support multiple payment methods (credit card via FEAT-PAY-001, PayPal, Apple Pay). Payment method selection must be persisted in user session.\n- REQ-003: System must display fraud verification prompts when risk score from FEAT-FRAUD-001 exceeds 70. User must complete verification before payment processing.\n- REQ-004: System must send order confirmation email (via FEAT-NOTIF-001) within 30 seconds of successful order placement.\n- REQ-011: System must support discount code application during checkout (via FEAT-DISCOUNT-001). Users must be able to enter discount codes and see updated pricing with discount applied.\n\n**Non-Functional Requirements:**\n- REQ-005: Checkout flow must complete (cart to confirmation) within 3 seconds for 95% of users, excluding external payment processing time.\n- REQ-006: System must handle concurrent checkout attempts gracefully. If two users attempt to purchase the last item simultaneously, one must succeed and one must receive clear out-of-stock messaging.\n- REQ-007: All payment data must comply with PCI-DSS Level 1. No full credit card numbers may be stored or logged.\n- REQ-008: System must maintain 99.9% availability during business hours (9 AM - 9 PM EST).\n\n**Edge Cases:**\n- REQ-009: If payment processing fails after inventory is reserved, system must release inventory reservation within 5 minutes.\n- REQ-010: If fraud detection times out (>500ms), system must proceed with payment but flag transaction for manual review.",
+    "requirements_tests_detail": "**Requirements Tests:**\n- TEST-001: Verify inventory validation during checkout - Validates REQ-001\n- TEST-002: Verify multiple payment method support - Validates REQ-002\n- TEST-003: Verify fraud verification prompt display - Validates REQ-003\n- TEST-004: Verify order confirmation email timing - Validates REQ-004\n- TEST-005: Verify checkout flow performance - Validates REQ-005\n- TEST-006: Verify concurrent checkout race condition handling - Validates REQ-006\n- TEST-007: Verify PCI-DSS compliance - Validates REQ-007\n- TEST-008: Verify system availability during business hours - Validates REQ-008\n- TEST-009: Verify inventory reservation release on payment failure - Validates REQ-009\n- TEST-010: Verify fraud detection timeout handling - Validates REQ-010\n- TEST-011: Verify discount code application during checkout - Validates REQ-011"
   }
 }
 

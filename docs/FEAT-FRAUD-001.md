@@ -7,10 +7,14 @@
 
 ## Dependencies
 
-### Required By
+### Depends On
 
 - [FEAT-PAY-001](./FEAT-PAY-001.md)
 - [FEAT-CHECKOUT-UX-001](./FEAT-CHECKOUT-UX-001.md)
+
+### Required By
+
+- [FEAT-REQ-CHECKOUT-001](./FEAT-REQ-CHECKOUT-001.md)
 
 ## Constraints
 

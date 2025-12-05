@@ -7,7 +7,11 @@
 
 ## Dependencies
 
-No dependencies
+### Depends On
+
+- [FEAT-CHECKOUT-UX-001](./FEAT-CHECKOUT-UX-001.md)
+- [FEAT-PAY-001](./FEAT-PAY-001.md)
+- [FEAT-FRAUD-001](./FEAT-FRAUD-001.md)
 
 ## Constraints
 
@@ -26,6 +30,7 @@ This document defines the functional and non-functional requirements for the che
 - REQ-002: System must support multiple payment methods (credit card via [FEAT-PAY-001](./FEAT-PAY-001.md), PayPal, Apple Pay). Payment method selection must be persisted in user session.
 - REQ-003: System must display fraud verification prompts when risk score from [FEAT-FRAUD-001](./FEAT-FRAUD-001.md) exceeds 70. User must complete verification before payment processing.
 - REQ-004: System must send order confirmation email (via FEAT-NOTIF-001) within 30 seconds of successful order placement.
+- REQ-011: System must support discount code application during checkout (via FEAT-DISCOUNT-001). Users must be able to enter discount codes and see updated pricing with discount applied.
 
 **Non-Functional Requirements:**
 - REQ-005: Checkout flow must complete (cart to confirmation) within 3 seconds for 95% of users, excluding external payment processing time.
@@ -41,7 +46,6 @@ This document defines the functional and non-functional requirements for the che
 - **Type:** functional
 - **Priority:** P0
 - **Validated By:** TEST-001
-- **Dependencies:** FEAT-INVENTORY-001
 
 ### REQ-002: Support multiple payment methods
 - **Type:** functional
@@ -75,7 +79,6 @@ This document defines the functional and non-functional requirements for the che
 - **Category:** reliability
 - **Priority:** P1
 - **Validated By:** TEST-006
-- **Dependencies:** FEAT-INVENTORY-001
 
 ### REQ-007: PCI-DSS Level 1 compliance
 - **Type:** non_functional
@@ -96,13 +99,19 @@ This document defines the functional and non-functional requirements for the che
 - **Type:** edge_case
 - **Priority:** P1
 - **Validated By:** TEST-009
-- **Dependencies:** FEAT-PAY-001, FEAT-INVENTORY-001
+- **Dependencies:** FEAT-PAY-001
 
 ### REQ-010: Handle fraud detection timeout
 - **Type:** edge_case
 - **Priority:** P2
 - **Validated By:** TEST-010
 - **Dependencies:** FEAT-FRAUD-001
+
+### REQ-011: Support discount code application during checkout
+- **Type:** functional
+- **Priority:** P2
+- **Validated By:** TEST-011
+- **Dependencies:** FEAT-DISCOUNT-001
 
 ## Requirements Tests
 
@@ -117,6 +126,7 @@ This document defines the functional and non-functional requirements for the che
 - TEST-008: Verify system availability during business hours - Validates REQ-008
 - TEST-009: Verify inventory reservation release on payment failure - Validates REQ-009
 - TEST-010: Verify fraud detection timeout handling - Validates REQ-010
+- TEST-011: Verify discount code application during checkout - Validates REQ-011
 
 ### TEST-001: Verify inventory validation during checkout
 **Description:** Test that system validates inventory availability and handles unavailable items gracefully
@@ -267,6 +277,22 @@ This document defines the functional and non-functional requirements for the che
 4. Verify transaction is flagged for manual review
 
 **Expected Result:** Payment proceeds but transaction is marked for review
+
+**Priority:** P2
+
+### TEST-011: Verify discount code application during checkout
+**Description:** Test that users can apply valid discount codes and see updated pricing
+
+**Validates Requirements:** REQ-011
+
+**Test Steps:**
+1. User adds items to cart and proceeds to checkout
+2. User enters a valid discount code
+3. System validates discount code via FEAT-DISCOUNT-001
+4. System applies discount and updates order total
+5. User sees updated pricing with discount applied
+
+**Expected Result:** Discount code is successfully applied and order total reflects the discount
 
 **Priority:** P2
 
