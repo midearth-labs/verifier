@@ -1,0 +1,38 @@
+{
+  "feature_id": "FEAT-FRAUD-001",
+  "title": "Fraud Detection System",
+  "facet": "business_constraints",
+  "metadata": {
+    "owner": "risk-compliance-team",
+    "status": "in_development",
+    "downstream_dependencies": [],
+    "upstream_dependencies": [
+      "FEAT-PAY-001",
+      "FEAT-CHECKOUT-UX-001"
+    ],
+    "constraints": {
+      "performance": {
+        "max_evaluation_time_ms": 500,
+        "uptime_sla": 99.9,
+        "required_for": ["FEAT-CHECKOUT-UX-001"]
+      },
+      "business": {
+        "risk_score_range": {
+          "min": 0,
+          "max": 100
+        },
+        "verification_threshold": 70,
+        "block_threshold": 90,
+        "compliance_required": true
+      },
+      "reliability": {
+        "uptime_percentage": 99.9,
+        "applies_to": "business_hours"
+      }
+    }
+  },
+  "content": {
+    "overview": "# Fraud Detection System\n\nOur fraud detection system analyzes transaction patterns and user behavior to flag potentially fraudulent orders. The system must evaluate transactions within 500ms to maintain checkout flow performance (FEAT-CHECKOUT-UX-001) requirements. When fraud is detected, users are presented with additional verification steps in the checkout UI.\n\nThe fraud system integrates with payment processing (FEAT-PAY-001) to receive transaction data and must return risk scores between 0-100. Scores above 70 trigger additional verification, scores above 90 block the transaction entirely.\n\nAll fraud decisions must be logged for regulatory compliance and reviewed by our compliance team. The system must maintain 99.9% uptime during business hours to avoid blocking legitimate transactions."
+  }
+}
+

@@ -1,0 +1,72 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2024-01-15T10:00:00Z",
+  "features": [
+    {
+      "feature_id": "FEAT-CART-001",
+      "path": "checkout/FEAT-CART-001.json",
+      "title": "Shopping Cart Management",
+      "facet": "user_experience",
+      "status": "in_development",
+      "owner": "product-team-checkout",
+      "downstream_dependencies": ["FEAT-CHECKOUT-UX-001"],
+      "upstream_dependencies": []
+    },
+    {
+      "feature_id": "FEAT-CHECKOUT-UX-001",
+      "path": "checkout/FEAT-CHECKOUT-UX-001.json",
+      "title": "Checkout User Experience Flow",
+      "facet": "user_experience",
+      "status": "in_development",
+      "owner": "product-team-checkout",
+      "downstream_dependencies": [
+        "FEAT-PAY-001",
+        "FEAT-FRAUD-001",
+        "FEAT-NOTIF-001",
+        "FEAT-INVENTORY-001"
+      ],
+      "upstream_dependencies": ["FEAT-CART-001"]
+    },
+    {
+      "feature_id": "FEAT-PAY-001",
+      "path": "checkout/FEAT-PAY-001.json",
+      "title": "Payment Processing Integration",
+      "facet": "technical_implementation",
+      "status": "in_development",
+      "owner": "engineering-payments",
+      "downstream_dependencies": [
+        "FEAT-FRAUD-001",
+        "FEAT-AUDIT-001"
+      ],
+      "upstream_dependencies": ["FEAT-CHECKOUT-UX-001"]
+    },
+    {
+      "feature_id": "FEAT-FRAUD-001",
+      "path": "checkout/FEAT-FRAUD-001.json",
+      "title": "Fraud Detection System",
+      "facet": "business_constraints",
+      "status": "in_development",
+      "owner": "risk-compliance-team",
+      "downstream_dependencies": [],
+      "upstream_dependencies": [
+        "FEAT-PAY-001",
+        "FEAT-CHECKOUT-UX-001"
+      ]
+    },
+    {
+      "feature_id": "FEAT-REQ-CHECKOUT-001",
+      "path": "checkout/FEAT-REQ-CHECKOUT-001.json",
+      "title": "Checkout Requirements Specification",
+      "facet": "requirements_testing",
+      "status": "in_development",
+      "owner": "product-requirements-team",
+      "downstream_dependencies": [],
+      "upstream_dependencies": [
+        "FEAT-CHECKOUT-UX-001",
+        "FEAT-PAY-001",
+        "FEAT-FRAUD-001"
+      ]
+    }
+  ]
+}
+

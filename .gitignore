@@ -1,0 +1,36 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+.pnpm-debug.log*
+.env
+.env.*
+.DS_Store
+*.local
+
+# TypeScript
+*.tsbuildinfo
+dist/
+build/
+lib/
+tmp/
+temp/
+out/
+coverage/
+# Ignore compiled JS in src if present
+src/**/*.js
+src/**/*.js.map
+src/**/*.d.ts
+src/**/*.d.ts.map
+
+# Misc
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Production environment files
+!.env.example

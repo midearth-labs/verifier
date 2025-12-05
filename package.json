@@ -1,0 +1,28 @@
+{
+  "name": "verifier",
+  "version": "1.0.0",
+  "description": "A prototype system for managing product specifications with structured JSON schemas, JSONata-based verification, and agentic workflow support.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "to-markdown": "tsx tools/to-markdown.ts",
+    "verify": "tsx tools/verify.ts",
+    "query": "tsx tools/query.ts",
+    "write": "tsx tools/write.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "jsonata": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Product Feature Specification",
+  "description": "Schema for product feature specifications with structured metadata and prose content",
+  "type": "object",
+  "required": ["feature_id", "title", "facet", "metadata", "content"],
+  "properties": {
+    "feature_id": {
+      "type": "string",
+      "pattern": "^FEAT-[A-Z0-9-]+$",
+      "description": "Unique feature identifier (e.g., FEAT-CHECKOUT-UX-001)"
+    },
+    "title": {
+      "type": "string",
+      "description": "Human-readable feature title"
+    },
+    "facet": {
+      "type": "string",
+      "enum": ["user_experience", "technical_implementation", "business_constraints", "requirements_testing"],
+      "description": "Type of product facet"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["owner", "status"],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "description": "Team or individual responsible for this feature"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "in_development", "in_review", "approved", "deprecated", "cancelled"],
+          "description": "Current status of the feature"
+        },
+        "downstream_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^FEAT-[A-Z0-9-]+$"
+          },
+          "description": "Features this feature depends on"
+        },
+        "upstream_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^FEAT-[A-Z0-9-]+$"
+          },
+          "description": "Features that depend on this feature"
+        },
+        "constraints": {
+          "type": "object",
+          "description": "Non-functional constraints that must be satisfied by this feature",
+          "properties": {
+            "performance": {
+              "type": "object",
+              "description": "Performance constraints for the feature",
+              "properties": {
+                "max_latency_ms": {"type": "number", "description": "Maximum acceptable latency in milliseconds"},
+                "p95_latency_ms": {"type": "number", "description": "95th percentile latency in milliseconds"},
+                "max_flow_duration_ms": {"type": "number", "description": "Maximum duration for the entire flow in milliseconds"},
+                "max_timeout_ms": {"type": "number", "description": "Maximum timeout value in milliseconds"},
+                "uptime_sla": {"type": "number", "minimum": 0, "maximum": 100, "description": "Uptime SLA percentage (e.g., 99.9)"},
+                "excludes": {
+                  "type": "array",
+                  "items": {"type": "string"},
+                  "description": "List of operations or components excluded from performance constraints"
+                }
+              }
+            },
+            "security": {
+              "type": "object",
+              "description": "Security constraints for the feature",
+              "properties": {
+                "pci_dss_level": {"type": "number", "description": "PCI-DSS compliance level required (1-4)"},
+                "encryption_required": {"type": "boolean", "description": "Whether encryption is required for data at rest and in transit"},
+                "tls_min_version": {"type": "string", "description": "Minimum TLS version required (e.g., '1.2', '1.3')"},
+                "card_storage_prohibited": {"type": "boolean", "description": "Whether storage of card data is prohibited"},
+                "requires_audit": {"type": "boolean", "description": "Whether audit logging is required for this feature"}
+              }
+            },
+            "reliability": {
+              "type": "object",
+              "description": "Reliability constraints for the feature",
+              "properties": {
+                "uptime_percentage": {"type": "number", "description": "Required uptime percentage (0-100)"},
+                "retry_strategy": {"type": "string", "description": "Retry strategy to use (e.g., 'exponential_backoff', 'linear', 'none')"},
+                "max_retries": {"type": "number", "description": "Maximum number of retry attempts allowed"},
+                "applies_to": {"type": "string", "description": "Scope where reliability constraints apply (e.g., 'all_operations', 'critical_path')"}
+              }
+            },
+            "business": {
+              "type": "object",
+              "description": "Business constraints for the feature",
+              "properties": {
+                "risk_score_range": {
+                  "type": "object",
+                  "description": "Acceptable range for risk scores",
+                  "properties": {
+                    "min": {"type": "number", "description": "Minimum acceptable risk score"},
+                    "max": {"type": "number", "description": "Maximum acceptable risk score"}
+                  }
+                },
+                "verification_threshold": {"type": "number", "description": "Risk score threshold that triggers additional verification"},
+                "block_threshold": {"type": "number", "description": "Risk score threshold that triggers transaction blocking"},
+                "compliance_required": {"type": "boolean", "description": "Whether regulatory compliance is required for this feature"}
+              }
+            },
+            "ux": {
+              "type": "object",
+              "description": "User experience constraints for the feature",
+              "properties": {
+                "max_error_message_display_ms": {"type": "number", "description": "Maximum time error messages should be displayed in milliseconds"},
+                "required_accessibility_level": {"type": "string", "description": "Required accessibility standard (e.g., 'WCAG-AA', 'WCAG-AAA')"}
+              }
+            }
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "description": "List of requirements that this feature must satisfy",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "description"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^REQ-[0-9]+$",
+                "description": "Unique requirement identifier (e.g., REQ-001)"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["functional", "non_functional", "edge_case"],
+                "description": "Type of requirement: functional (what the system does), non_functional (how well it does it), or edge_case (special scenarios)"
+              },
+              "category": {
+                "type": "string",
+                "enum": ["performance", "security", "reliability", "business"],
+                "description": "Category of non-functional requirement"
+              },
+              "description": {"type": "string", "description": "Human-readable description of the requirement"},
+              "priority": {
+                "type": "string",
+                "enum": ["P0", "P1", "P2"],
+                "description": "Priority level: P0 (critical), P1 (high), P2 (medium)"
+              },
+              "metric": {"type": "string", "description": "Metric used to measure this requirement (e.g., 'latency', 'throughput', 'error_rate')"},
+              "threshold": {"type": ["number", "string"], "description": "Threshold value for the metric (number or string representation)"},
+              "excludes": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "List of scenarios or conditions excluded from this requirement"
+              },
+              "applies_to": {"type": "string", "description": "Scope where this requirement applies (e.g., 'all_operations', 'payment_flow')"},
+              "validated_by": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^TEST-[0-9]+$"
+                },
+                "description": "List of test IDs that validate this requirement"
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^FEAT-[A-Z0-9-]+$"
+                },
+                "description": "List of feature IDs that this requirement depends on"
+              }
+            }
+          }
+        },
+        "requirements_tests": {
+          "type": "array",
+          "description": "Test cases that validate the requirements",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "description", "validates_requirements"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^TEST-[0-9]+$",
+                "description": "Unique test identifier (e.g., TEST-001)"
+              },
+              "title": {"type": "string", "description": "Short title or name for the test"},
+              "description": {"type": "string", "description": "Detailed description of what the test validates"},
+              "validates_requirements": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^REQ-[0-9]+$"
+                },
+                "description": "List of requirement IDs that this test validates"
+              },
+              "test_steps": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Step-by-step procedure for executing the test"
+              },
+              "expected_result": {"type": "string", "description": "Expected outcome or result when the test passes"},
+              "priority": {
+                "type": "string",
+                "enum": ["P0", "P1", "P2"],
+                "description": "Test priority level: P0 (critical), P1 (high), P2 (medium)"
+              }
+            }
+          }
+        },
+        "test_coverage": {
+          "type": "object",
+          "description": "Test coverage metrics for requirements",
+          "properties": {
+            "total_requirements": {"type": "number", "description": "Total number of requirements defined"},
+            "requirements_with_tests": {"type": "number", "description": "Number of requirements that have at least one test"},
+            "coverage_percentage": {"type": "number", "description": "Percentage of requirements covered by tests (0-100)"},
+            "total_tests": {"type": "number", "description": "Total number of test cases defined"},
+            "tests_per_requirement_avg": {"type": "number", "description": "Average number of tests per requirement"}
+          }
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "description": "Prose content and narrative descriptions for the feature",
+      "properties": {
+        "overview": {"type": "string", "description": "High-level overview and description of the feature"},
+        "requirements_detail": {"type": "string", "description": "Detailed narrative about the requirements"},
+        "requirements_tests_detail": {"type": "string", "description": "Detailed narrative about the test strategy and approach"},
+        "user_stories": {
+          "type": "array",
+          "description": "User stories associated with this feature",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type": "string", "description": "Unique identifier for the user story"},
+              "description": {"type": "string", "description": "User story description in 'As a... I want... So that...' format"},
+              "acceptance_criteria": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "List of acceptance criteria for the user story"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
