@@ -206,19 +206,33 @@ cat specs/manifest.json | jq -r '.features[] | "\(.feature_id) - \(.title)"'
 
 3. **Make edits**: Use `npm run write` for structured edits or edit JSON files directly (now that you understand the schema)
 
-4. **After editing**: Always run verification
+4. **Maintain bidirectional consistency**: When modifying dependencies, ensure bidirectional links are maintained
+   - If feature X declares Y as `downstream_dependency`, Y must declare X as `upstream_dependency`
+   - If feature X declares Y as `upstream_dependency`, Y must declare X as `downstream_dependency`
+   - This applies to BOTH feature JSON files AND the manifest
+   - The verifier will catch inconsistencies, but agents should proactively maintain them
+
+5. **Synchronize manifest index**: The manifest (`specs/manifest.json`) is a duplicate index of all feature files
+   - **CRITICAL**: Any changes to feature dependencies must be reflected in BOTH the feature file AND the manifest
+   - When adding/removing dependencies in a feature file, update the manifest entry for that feature
+   - When adding/removing dependencies in the manifest, update the corresponding feature file
+   - The manifest should always mirror the feature files' dependency structure
+   - After dependency changes, verify both are aligned: `npm run verify all verify-dependencies`
+
+6. **After editing**: Always run verification
    ```bash
    npm run verify <feature-id>
    ```
 
-5. **Iterate**: If verification fails, read error details and fix:
+7. **Iterate**: If verification fails, read error details and fix:
    ```bash
    npm run verify <feature-id> | jq '.errors[]'
    ```
+   Pay special attention to `manifest_bidirectional_inconsistency` errors - these indicate missing reverse links.
 
-6. **Continue until verification passes**: Agent should not consider task complete until verification returns exit code 0
+8. **Continue until verification passes**: Agent should not consider task complete until verification returns exit code 0
 
-7. **Update documentation**: After successful verification, regenerate markdown documentation to keep it in sync with the changes
+9. **Update documentation**: After successful verification, regenerate markdown documentation to keep it in sync with the changes
    ```bash
    npm run to-markdown
    ```
@@ -277,6 +291,9 @@ cat specs/manifest.json | jq -r '.features[] | "\(.feature_id) - \(.title)"'
 The system includes four main verifiers (TypeScript modules):
 
 1. **verify-dependencies.ts**: Checks for circular dependencies, orphaned references, bidirectional consistency
+   - **Feature-level bidirectional consistency**: Warns if feature files have missing reverse links
+   - **Manifest-level bidirectional consistency**: Errors if manifest has missing reverse links (enforced)
+   - **Manifest-feature alignment**: The verifier ensures manifest entries match feature file dependencies
 2. **verify-constraints.ts**: Validates constraint feasibility and propagation
 3. **verify-requirements.ts**: Ensures requirements have tests and validates traceability
 4. **verify-prose-schema.ts**: Checks consistency between prose content and structured metadata
@@ -298,6 +315,52 @@ npm run query find-circular-deps
 npm run query list-features-by-facet
 ```
 
+## Dependency Management and Bidirectional Consistency
+
+### Critical Rules for Dependency Management
+
+**Bidirectional Consistency Rule**: Dependencies must be bidirectional and consistent across both feature files and manifest.
+
+1. **If feature X declares Y as `downstream_dependency`**:
+   - Y MUST declare X as `upstream_dependency` (in both feature file and manifest)
+   - Example: If FEAT-A has FEAT-B in `downstream_dependencies`, then FEAT-B must have FEAT-A in `upstream_dependencies`
+
+2. **If feature X declares Y as `upstream_dependency`**:
+   - Y MUST declare X as `downstream_dependency` (in both feature file and manifest)
+   - Example: If FEAT-A has FEAT-B in `upstream_dependencies`, then FEAT-B must have FEAT-A in `downstream_dependencies`
+
+3. **Manifest-Feature File Synchronization**:
+   - The manifest (`specs/manifest.json`) is a duplicate index of all feature files
+   - Dependency changes must be made in BOTH places simultaneously
+   - The manifest entry for a feature must match the feature file's dependency structure exactly
+   - When in doubt, check both: `cat specs/manifest.json | jq '.features[] | select(.feature_id == "FEAT-X")'` and the corresponding feature file
+
+### Workflow for Dependency Changes
+
+When adding or removing dependencies:
+
+1. **Identify all affected features**: Determine which features need dependency updates
+2. **Update feature files**: Modify `downstream_dependencies` and `upstream_dependencies` in the feature JSON files
+3. **Update manifest**: Make the same changes to the corresponding manifest entries
+4. **Verify bidirectional consistency**: Run `npm run verify all verify-dependencies` to check:
+   - Feature-level bidirectional consistency (warnings)
+   - Manifest-level bidirectional consistency (errors)
+   - Manifest-feature file alignment
+5. **Fix any inconsistencies**: The verifier will report specific missing links
+6. **Re-verify**: Continue until verification passes with no bidirectional inconsistency errors
+
+### Example: Adding a Dependency
+
+**Task**: Make FEAT-A depend on FEAT-B
+
+1. **Update FEAT-A feature file**: Add FEAT-B to `metadata.downstream_dependencies`
+2. **Update FEAT-A manifest entry**: Add FEAT-B to `downstream_dependencies`
+3. **Update FEAT-B feature file**: Add FEAT-A to `metadata.upstream_dependencies`
+4. **Update FEAT-B manifest entry**: Add FEAT-A to `upstream_dependencies`
+5. **Verify**: `npm run verify all verify-dependencies`
+
+**Note**: The verifier will catch if you miss step 3 or 4, but it's better to do it correctly from the start.
+
 ## Best Practices for Agents
 
 1. **Read schemas first**: Always read the relevant schema files to understand data structure before working with JSON files
@@ -306,25 +369,38 @@ npm run query list-features-by-facet
    - They show required fields, types, and constraints
    - Only read actual JSON files when you need specific data values
 
-2. **Always verify after edits**: Never skip the verification step
+2. **Maintain bidirectional consistency**: Always ensure dependencies are bidirectional
+   - When adding a dependency, add the reverse link immediately
+   - Update both feature files AND manifest simultaneously
+   - Never leave one-way dependencies
 
-3. **Update documentation after successful changes**: After verification passes, run `npm run to-markdown` to regenerate all markdown documentation and keep it synchronized with the JSON specifications
+3. **Keep manifest synchronized**: The manifest must always mirror feature file dependencies
+   - Any dependency change requires updates in both places
+   - Verify alignment after dependency changes: `npm run verify all verify-dependencies`
 
-4. **Read errors carefully**: Verification output includes specific error messages and paths
+4. **Always verify after edits**: Never skip the verification step
+   - Verification catches bidirectional inconsistencies as errors
+   - Pay attention to `manifest_bidirectional_inconsistency` errors
 
-4. **Use structured tools when possible**: `npm run write` is safer than manual JSON editing
+5. **Update documentation after successful changes**: After verification passes, run `npm run to-markdown` to regenerate all markdown documentation and keep it synchronized with the JSON specifications
 
-5. **Query before editing**: Use query tools to understand current state rather than reading raw JSON files
+6. **Read errors carefully**: Verification output includes specific error messages and paths
+   - `manifest_bidirectional_inconsistency` errors indicate missing reverse links
+   - Fix these immediately - they are required for data integrity
 
-6. **Iterate until clean**: Don't consider the task done until verification passes
+7. **Use structured tools when possible**: `npm run write` is safer than manual JSON editing
 
-7. **Regenerate documentation**: Always run `npm run to-markdown` after successful feature changes to keep documentation synchronized
+8. **Query before editing**: Use query tools to understand current state rather than reading raw JSON files
 
-8. **Check both errors and warnings**: Warnings may indicate potential issues
+9. **Iterate until clean**: Don't consider the task done until verification passes with no errors
 
-9. **Prefer tools over manual file reading**: Use query and verification tools to get information rather than reading entire JSON files
+10. **Regenerate documentation**: Always run `npm run to-markdown` after successful feature changes to keep documentation synchronized
 
-10. **Choose the right query tool**: 
+11. **Check both errors and warnings**: Warnings may indicate potential issues, but bidirectional inconsistency errors must be fixed
+
+12. **Prefer tools over manual file reading**: Use query and verification tools to get information rather than reading entire JSON files
+
+13. **Choose the right query tool**: 
    - Use `npm run query` for specific, pre-defined queries
    - Use `jq` for general, ad-hoc specs data extraction (simple filtering, field extraction, dependency chains, quick inspection)
 
@@ -389,10 +465,21 @@ Check that all TypeScript files are properly formatted. Run `npx tsc --noEmit` t
 ### Verification returns errors
 Read the error details: `npm run verify <feature-id> | jq '.errors[]'`
 Common issues:
+- **manifest_bidirectional_inconsistency**: Missing reverse dependency links in manifest (must fix)
 - Circular dependencies
 - Missing feature references
 - Requirements without tests
 - Constraint violations
+
+**Fixing bidirectional inconsistencies**:
+```bash
+# Check for bidirectional issues
+npm run verify all verify-dependencies | jq '.errors[] | select(.type == "manifest_bidirectional_inconsistency")'
+
+# The error message will tell you exactly which reverse link is missing
+# Example: "Feature FEAT-A declares FEAT-B as downstream dependency, but FEAT-B does not declare FEAT-A as upstream dependency"
+# Fix: Add FEAT-A to FEAT-B's upstream_dependencies in both manifest and feature file
+```
 
 ### Write tool fails
 Check JSON syntax: `jq . <feature-file>`

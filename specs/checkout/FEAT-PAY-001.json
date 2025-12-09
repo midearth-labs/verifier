@@ -7,7 +7,8 @@
     "status": "in_development",
     "downstream_dependencies": [
       "FEAT-FRAUD-001",
-      "FEAT-AUDIT-001"
+      "FEAT-AUDIT-001",
+      "FEAT-REQ-CHECKOUT-001"
     ],
     "upstream_dependencies": ["FEAT-CHECKOUT-UX-001"],
     "constraints": {

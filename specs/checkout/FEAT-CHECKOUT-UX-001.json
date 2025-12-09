@@ -9,7 +9,8 @@
       "FEAT-PAY-001",
       "FEAT-FRAUD-001",
       "FEAT-NOTIF-001",
-      "FEAT-INVENTORY-001"
+      "FEAT-INVENTORY-001",
+      "FEAT-REQ-CHECKOUT-001"
     ],
     "upstream_dependencies": ["FEAT-CART-001"],
     "constraints": {

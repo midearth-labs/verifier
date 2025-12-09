@@ -5,7 +5,7 @@
   "metadata": {
     "owner": "risk-compliance-team",
     "status": "in_development",
-    "downstream_dependencies": [],
+    "downstream_dependencies": ["FEAT-REQ-CHECKOUT-001"],
     "upstream_dependencies": [
       "FEAT-PAY-001",
       "FEAT-CHECKOUT-UX-001"

@@ -86,7 +86,7 @@ export function verifyDependencies(data: CombinedData): VerificationResult {
     });
   });
 
-  // Check bidirectional consistency
+  // Check bidirectional consistency (feature-level)
   features.forEach(feature => {
     const featureId = feature.feature_id;
     const downstream = feature.metadata.downstream_dependencies || [];
@@ -100,7 +100,50 @@ export function verifyDependencies(data: CombinedData): VerificationResult {
             type: 'missing_bidirectional_link',
             feature_id: featureId,
             dependency: depId,
-            message: `Feature depends on ${depId} but reverse link missing`
+            message: `Feature ${featureId} depends on ${depId} but reverse link missing in feature file`
+          });
+        }
+      }
+    });
+  });
+
+  // Check bidirectional consistency (manifest-level)
+  // Build manifest feature map for quick lookup
+  const manifestFeatureMap = new Map<string, typeof manifest.features[0]>();
+  manifest.features.forEach(f => manifestFeatureMap.set(f.feature_id, f));
+
+  manifest.features.forEach(manifestFeature => {
+    const featureId = manifestFeature.feature_id;
+    const downstream = manifestFeature.downstream_dependencies || [];
+    const upstream = manifestFeature.upstream_dependencies || [];
+
+    // Check: If X has Y in downstream_dependencies, Y should have X in upstream_dependencies
+    downstream.forEach(depId => {
+      const depManifestFeature = manifestFeatureMap.get(depId);
+      if (depManifestFeature) {
+        const depUpstream = depManifestFeature.upstream_dependencies || [];
+        if (!depUpstream.includes(featureId)) {
+          errors.push({
+            type: 'manifest_bidirectional_inconsistency',
+            feature_id: featureId,
+            dependency: depId,
+            message: `Manifest: Feature ${featureId} declares ${depId} as downstream dependency, but ${depId} does not declare ${featureId} as upstream dependency`
+          });
+        }
+      }
+    });
+
+    // Check: If X has Y in upstream_dependencies, Y should have X in downstream_dependencies
+    upstream.forEach(upId => {
+      const upManifestFeature = manifestFeatureMap.get(upId);
+      if (upManifestFeature) {
+        const upDownstream = upManifestFeature.downstream_dependencies || [];
+        if (!upDownstream.includes(featureId)) {
+          errors.push({
+            type: 'manifest_bidirectional_inconsistency',
+            feature_id: featureId,
+            dependency: upId,
+            message: `Manifest: Feature ${featureId} declares ${upId} as upstream dependency, but ${upId} does not declare ${featureId} as downstream dependency`
           });
         }
       }

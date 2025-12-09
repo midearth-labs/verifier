@@ -23,7 +23,8 @@
         "FEAT-PAY-001",
         "FEAT-FRAUD-001",
         "FEAT-NOTIF-001",
-        "FEAT-INVENTORY-001"
+        "FEAT-INVENTORY-001",
+        "FEAT-REQ-CHECKOUT-001"
       ],
       "upstream_dependencies": ["FEAT-CART-001"]
     },
@@ -36,7 +37,8 @@
       "owner": "engineering-payments",
       "downstream_dependencies": [
         "FEAT-FRAUD-001",
-        "FEAT-AUDIT-001"
+        "FEAT-AUDIT-001",
+        "FEAT-REQ-CHECKOUT-001"
       ],
       "upstream_dependencies": ["FEAT-CHECKOUT-UX-001"]
     },
@@ -47,7 +49,7 @@
       "facet": "business_constraints",
       "status": "in_development",
       "owner": "risk-compliance-team",
-      "downstream_dependencies": [],
+      "downstream_dependencies": ["FEAT-REQ-CHECKOUT-001"],
       "upstream_dependencies": [
         "FEAT-PAY-001",
         "FEAT-CHECKOUT-UX-001"
